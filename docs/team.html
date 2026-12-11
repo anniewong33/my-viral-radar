@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,489 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:var(--scroll); border-radius:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
+
+  header { position:sticky; top:0; z-index:50; background:var(--header-bg);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width:17px; height:17px; color:#fff; }
+  h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
+  h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
+  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
+    transition:border-color .18s; }
+  .me:hover { border-color:var(--border-hi); }
+  .me b { color:var(--text); }
+
+  nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
+  .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
+    border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
+    color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
+  .ntab:hover { border-color:var(--border-hi); color:var(--text); }
+  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
+    border-color:rgba(255,120,90,.45); }
+
+  main { max-width:1200px; margin:22px auto; padding:0 20px; }
+  .page { display:none; } .page.on { display:block; }
+
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
+
+  section { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:16px 18px; margin-bottom:16px; }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  section h2 .ic { color:var(--orange); }
+  section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
+    font-size:13px; flex-wrap:wrap; }
+  .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
+    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    padding:2px 8px; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; background:var(--inset); color:var(--muted);
+    border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
+    cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
+  .pill .ic { width:11px; height:11px; }
+  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
+
+  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); }
+  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .act b { color:var(--text); font-weight:600; }
+  .act .to { color:var(--orange); }
+
+  #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; }
+  #radarWrap iframe { width:100%; height:100%; border:0; }
+
+  .sop { max-width:820px; }
+  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 .ic { color:var(--orange); }
+  .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
+  .sop ol b { color:var(--text); }
+  .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
+  .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
+  .sop th { color:var(--text); background:var(--card-hi); }
+
+  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
+  #mission .mt .ic { color:var(--orange); }
+  #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
+  #mission .md b { color:var(--text); font-family:var(--disp); }
+  #overlay { position:fixed; inset:0; background:var(--overlay); backdrop-filter:blur(6px);
+    z-index:200; display:none; place-items:center; }
+  #overlay.show { display:grid; }
+  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); }
+  .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
+  .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .obox input, .obox select { width:100%; background:var(--inset); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
+    font-family:var(--font); margin-bottom:11px; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; }
+  .obox button:active { transform:scale(.98); }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
+    box-shadow:0 12px 32px var(--shadow); transition:opacity .2s, transform .2s; }
+  #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>工作台<small id="updated"></small></h1>
+    </div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+    <div class="me" id="meBtn" title="点击修改身份">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    </div>
+  </div>
+  <nav>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
+  </nav>
+</header>
+<main>
+  <div class="page on" id="p-work">
+    <div id="mission"></div>
+    <div class="stats">
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+    </div>
+    <section id="secShoot">
+      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <div id="shootList"></div>
+    </section>
+    <section id="secPick">
+      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <div id="pickList"></div>
+    </section>
+  </div>
+  <div class="page" id="p-radar"><div id="radarWrap"></div></div>
+  <div class="page sop" id="p-sop">
+    <section>
+      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
+      <ol>
+        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
+        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
+      <ol>
+        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
+      <table>
+        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
+      </table>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
+      <ol>
+        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
+        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
+      </ol>
+      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
+      <ol>
+        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
+        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
+        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
+      </ol>
+      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
+      <ol>
+        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
+      </ol>
+      <p><b>常见问题:</b></p>
+      <table>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
+      </table>
+      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
+    </section>
+  </div>
+</main>
+<div id="overlay"><div class="obox">
+  <h2>👋 你是谁?</h2>
+  <p>登记一次,方便团队知道是谁在操作。</p>
+  <input id="oName" placeholder="你的名字" maxlength="20">
+  <select id="oRole">
+    <option value="Marketer">Marketer(选题/投放)</option>
+    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
+    <option value="Boss">Boss</option>
+  </select>
+  <button id="oSave">进入工作台</button>
+</div></div>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "DfrOh4wlmaF", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "When Microsoft was down at the office today...", "transcript": "", "brk": "", "my": "", "tags": "", "bait": false, "type": "Video", "likes": 81, "comments": 0, "er": 13.37, "followers": 606, "date": "2026-11-13", "url": "https://www.instagram.com/p/DfrOh4wlmaF/", "video": true, "ratio": 0, "score": 13.37, "status": "未处理", "x": 2.0}, {"id": "DggwiF3nq4i", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "给了458张 Stamp Duty，LHDN才说：不用盖 🫠\n\n📌 一般 PO / Quotation 免印花税\n已通过 STSDS 缴款的（2026年1月1日–11月28日）可上 e-Duti Setem 申请 refund\n\n你公司有没有人乖乖盖到凌晨？Tag 他 😂\n\n*剧情虚构，以 LHDN 公告为准\n#老板别乱Claim #印花税 #StampDuty #LHDN #SME老板", "transcript": "人家港PO可能要STAM我成半分第一個上Indus Center拍照留證據全部搞定LHDN都要給我100分普通生意出的PO跟Corketation不用STAM好啊我們這些乖乖follow了原來最等空讓我整理了讓我提交了讓我付錢了你現在這個我做爽了老闆可以申請Refan我的時間都我那幾個晚上都哇 妳以為我很等空嗎老闆你申請完了嗎Refan還要繼續做的哦你給我靜靜先", "brk": "Hook类型: 痛点直击 + 身份共鸣\n结构: 吐槽LHDN政策乌龙 → 引出白交印花税的痛苦 → 呼吁老板/员工互相Tag退钱\n为什么火: 用真实无力感引发SME老板与员工共鸣，直击政策多变痛点\n改编角度: 针对老板听不懂Accounting Firm专业课的痛点，用人话解读最新的LHDN印花税退款政策与防坑指南", "my": "老板，你是不是也乖乖去盖了印花税，结果发现根本不用给钱？\n\n很多中小企业老板每天跟着网上的消息跑，LHDN、JTK、PERKESO、EPF各有各的说法，去上accounting firm的课程又太专业听不懂，结果自己花冤枉钱。\n\n其实一般普通的 PO 和 quotation 是不需要 stamping 的，不需要浪费这个钱。\n\n我们教老板用人话看懂政策，第一，不用盲目跟风去盖章，先看清楚官方的最新更新。第二，已经通过 STSDS 缴款的老板，可以上 e-Duti Setem 申请 refund 把钱拿回来。第三，把公司的税务和合规问题交给专业的财商教学，不要自己猜。\n\n以前老板遇到新政策不知道怎么办，只能自己摸索，白白浪费钱又浪费时间；跟着 Annie 老师学习之后，用简单易懂的方式搞懂税务，合法省税又不踩雷。\n\n如果你也想搞懂最新的税务和电子发票更新，马上去看主页链接报名 SME 360 Mastery。", "tags": "老板别乱Claim, 印花税, StampDuty, LHDN, SME老板", "bait": false, "type": "Video", "likes": 81, "comments": 0, "er": 13.37, "followers": 606, "date": "2026-12-04", "url": "https://www.instagram.com/p/DggwiF3nq4i/", "video": true, "ratio": 0, "score": 13.37, "status": "未处理", "x": 2.0}, {"id": "Dgo5wD0BBIH", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "五双球鞋，一双都扣不到 👟\n\n球鞋要 2027 年买才算，而且最多只扣 RM300。\n12.12 下单前，先 tag 你那个\"扣到尽\"的朋友 😂\n\n#老板别乱Claim #个人所得税 #TaxRelief #年底扣税 #1212", "transcript": "方姐 年尾了幫我整理2026個人稅哇 成半分要把個人稅務扣到進你運動那藍還沒用場地費運動器材都可以可是你有運動嗎運動器材運動器材買回來啦跑步鞋 與球鞋 籃球鞋Tick the box鞋 都買回來了但幫我收好明年報稅 幫我扣足一千老闆 今年買球鞋 不能Claim了蛤 這個不是運動器材沒球鞋要2027買才算你這五雙 今年一雙都扣不到哇 辣 欸你剛剛可以講好話嗎跟我明年再買過明年買 鞋也只扣300300 我一直都不值哇 辣 欸", "brk": "Hook类型: 痛点直击与反常识提醒（用买球鞋不能扣税的反转）\n结构: 抛出老板/员工买球鞋想扣税的痛点 → 揭晓2027新政策真相 → 引发情绪共鸣并互动\n为什么火: 切中马来西亚人年尾疯狂网购和想尽办法报税的痛点，用对话情景剧形式呈现，接地气且自带娱乐性。\n改编角度: 针对华人老板或员工常搞错的LHDN扣税迷思，用方言或情景剧拆解“老板想乱claim”的政策盲区，引出你的专业课程。", "my": "老闆 年尾了 赶快帮我查一下 今年买的运动鞋 到底能不能扣个人所得税\n很多人以为 只要买跑步鞋和篮球鞋 统统能拿去扣税\n其实不是这样的 HR 不要酱紧张哦 🩷\n你买的这些运动鞋 根本不能 Claim\n因为按照最新的规定 球鞋要等到 2027 年买才算数\n而且到时候 运动器材的扣税额度 最多也只扣 RM300 而已\n如果你现在就拿去报税 随时会遇到 LHDN 抽查\n今天教你三个 SME 老板一定要懂的报税减压方法\n第一个方法 检查公司开销分类\n很多老板把私人开销 和公司开销混在一起\n导致报税时出现合规漏洞 引起税务官注意\n你可以让会计 重新整理 2026 年的账目把关\n第二个方法 了解最新的 Tax Relief 政策更新\nStop guessing. Start making informed business decisions.\n不要听信网上乱乱讲的消息 应该看 LHDN 的官方条例\n去参加 SME 360 Mastery 课程\n1 个配套让你掌握看财报，税务和电子发票的全新更新内容\n第三个方法 提前做好合规规划\n中小企业通常没有 Tax Consultant 可以问\n遇到问题时 常常找不到人帮忙\n你可以找专业的税务顾问 帮你做好全面的税务规划\n以前的老板 面对年尾报税时 总是手忙脚乱\n不知道哪些能扣 哪些不能扣\n听信别人的话 乱乱 Claim 结果被罚款\n用对方法以后 就能合法省税\n清清楚楚知道 每一笔钱怎么报才安全\n点击主页链接 了解 SME 360 Mastery 课程详情\n跟 Annie 老师一起学习合法省税和理财\n老板必懂，税税平安 😎", "tags": "老板别乱Claim, 个人所得税, TaxRelief, 年底扣税, 1212", "bait": false, "type": "Video", "likes": 54, "comments": 0, "er": 8.91, "followers": 606, "date": "2026-12-07", "url": "https://www.instagram.com/p/Dgo5wD0BBIH/", "video": true, "ratio": 0, "score": 8.91, "status": "未处理", "x": 1.4}, {"id": "DgHZB0hO9TR", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "Happy Birthday to our amazing Tax Guru, Zen Chow! 🎂🥳 Wishing you a year filled with happiness, good health, endless laughter, exciting opportunities and countless reasons to smile! ✨\n \nThank you for making complicated tax matters easier to understand and inspiring us with your knowledge and wisdom. May your happiness be tax-exempt and your stress be fully deductible! 🤣\n \nKeep being awesome and stay young at heart 😎", "transcript": "Happy birthday to you! Yeah, that's what I'm saying, buddy.", "brk": "Hook类型: 身份共鸣\n结构: 生日祝福切入 → 幽默税务梗 → 祝愿压力全额扣税\n为什么火: 用税务专业幽默化解枯燥日常，借生日场景拉近与同行和粉丝的距离。\n改编角度: 借老板生日或LHDN新政出台日，用“祝你压力全面扣税”的财税梗切入，引出老板听得懂的合法省税干货。", "my": "老板们，你是不是每次一听到LHDN、JTK还有EPF要改政策，头就直接大掉？\n\n很多中小企业老板以为，要搞懂这些政府新政策，一定要花大钱请大间的Accounting firm，或者自己去慢慢看那些太专业、根本听不懂的官方文件。\n\n其实完全不需要这样，你只是还没找到用人话来解释政策的方法。\n\n今天教大家三个中小企业老板都做得到的合规方法，帮你避开不必要的风险。\n\n第一步，定期核对公司现有的员工合同。HR不要酱紧张哦，你可以先把现有的Employment Contract跟Employee Handbook拿出来，对照一下里面的Job Description，看看有没有漏掉的地方。\n\n第二步，关注官方的最新宣布。不需要通知PERKESO我们要请人，因为官方此前已经明确说明，有执法暂缓期让SME有时间去适应，重点是教育和配合，而不是一上来就罚款。\n\n第三步，掌握看财报和税务的全新更新内容。你可以选择参加SME 360 Mastery，只需要RM 3600，1个配套就能让你同时掌握看财报，税务和电子发票的全新更新内容，不用再盲目猜来猜去。\n\n以前很多老板，面对LHDN、JTK、PERKESO和EPF的时候，听到不一样的声音就乱猜，去上课又听不懂，遇到问题完全没有门路可以问。\n\n现在用对方法以后，你就能合法省税，自己做出有根据的商业决策，不用再天天担心被罚款。\n\n如果你也想用人话搞懂税务和新政策，现在就直接私信我，了解SME 360 Mastery的详情。\n\nStop guessing. Start making informed business decisions.", "tags": "", "bait": false, "type": "Video", "likes": 40, "comments": 0, "er": 6.6, "followers": 606, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgHZB0hO9TR/", "video": true, "ratio": 0, "score": 6.6, "status": "未处理", "x": 1.0}, {"id": "DgwRlSmoows", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "out. in. out. in. out in out in 🔁\n陈半分 EPF 无限循环省税法，\n省税 Maxxx～\n\n年底了，你的税务规划都计划好了吗？\n\n#老板别乱Claim #陈半分 #芳姐 #EPF #KWSP #AkaunFleksibel #TaxRelief #个人报税 #年底报税 #LHDN #马来西亚 #MalaysiaTax #OfficeComedy #Manglish #大马搞笑", "transcript": "方姐 我找到一個不用花錢又可以扣稅的方法自願存錢進EPF 也可以扣稅那我EPF的Flexible account 33000多塊不是隨時可以拿出來的嗎只要我申請拿出來再把錢存回去拿出來存回去拿出來存回去拿出來再存回去哈哈哈哈這樣我不需要用自己BANK裡面的錢拿EPF的錢存回去EPF後這樣也是自願存錢喔哈哈哈哈這叫成半分EPF無限循環省稅法不花一分錢可是省稅MAAAAAAN準備有account 3裡的錢變得越少了那個再存進去的錢會重新分配75%發生進account 115%發生進account 2account 3只有300不要緊至少我還有3000DX Relief", "brk": "Hook类型: 痛点直击 + 谐趣反常识\n结构: 抛出民间“神操作” → 专家指出盲点/风险 → 给出Annie的人话合规省税解法\n为什么火: 用幽默短剧戳中中小企业老板想“零成本省税”的心理，极易引发转发。\n改编角度: 针对华人老板拍短剧：切勿学网上“无限循环”取EPF扣税，听Annie用人话拆解LHDN真正认可的合法省税与SME规划。", "my": "老板，我跟你讲个很好笑的事情，上次有人问我 EPF 可以这样玩吗？\n\n他跟我说，自愿存钱进 EPF 可以扣税，那 Account 3 不是随时可以拿出来吗？\n\n他就打算申请拿出来，然后再存进去，拿出来再存进去，这样循环。\n\n他觉得这样不需要用自己 Bank 里面的钱，拿 EPF 的钱再存回去，这样也是自愿存钱哦。\n\n他以为这样可以不用花一分钱，还能拿 Tax Relief 省税。\n\nHR 不要酱紧张哦，政策不是这样玩的。\n\n如果你真的这样拿出来再存进去，事情没有那么简单。\n\n你 Account 3 的钱会越来越少，而且重新存进去的钱，分配比例是不一样的。\n\n75% 会进 Account 1，15% 进 Account 2，Account 3 只有 10%。\n\n这样搞到最后，你的灵活资金反而卡死在里面了。\n\n很多中小企业老板，常常对政府的新政策跟不上，不知道网上的消息到底能不能信。\n\n去上 Accounting firm 的课程，太专业，听不懂。\n\n想要找人问，公司又没有 Tax Consultant，要问东西，没门。\n\n以前老板们遇到报税和新政策，只能自己在网上瞎猜，到处听信不一样的声音。\n\n现在不用怕了，这里 Annie 老师用人话加特别教学方式，教会大家如何合法省税。\n\nStop guessing，跟我们一起学习，掌握最新的税务和企业财务规划。\n\n直接点击主页链接了解 SME 360 Mastery，让我们一起合规做好生意。", "tags": "老板别乱Claim, 陈半分, 芳姐, EPF, KWSP, AkaunFleksibel, TaxRelief, 个人报税, 年底报税, LHDN, 马来西亚, MalaysiaTax, OfficeComedy, Manglish, 大马搞笑", "bait": false, "type": "Video", "likes": 40, "comments": 0, "er": 6.6, "followers": 606, "date": "2026-12-10", "url": "https://www.instagram.com/p/DgwRlSmoows/", "video": true, "ratio": 0, "score": 6.6, "status": "未处理", "x": 1.0}, {"id": "DgC9N7EjxZr", "tracker": "Annieway 96 竞对", "competitor": "nicholaschu_financial_advisor", "caption": "转眼间女儿初中毕业了！\n\n对于她的自律，努力在功课外更在做事做人上也认真努力。收到了老师与同学们的肯定及赞誉。作为老爸也无比骄傲。\n\n昨天由于工作在身无法参与就发了以下的信息给她，借脸书在这做个记录。\n\n爸爸为你在初中这三年无论课业或活动深感骄傲！\n\n祝你初中毕业快乐！\n\n愿宝贝女儿未来继续精彩！\n\n爸爸愿做你后盾永远支持你！\n爱你❤️\n\n#学习做女儿的老爸\n#希望能在爱中长大培养独立个性又爱自己的女人", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 情感故事 → 父亲寄语 → 延伸感悟\n为什么火: 真挚的父爱与家庭情感引发共鸣，建立有温度的人设。\n改编角度: 借老板/父亲视角，讲兼顾事业与陪伴的税务合规压力，引出找Annie用人话轻松省税。", "my": "很多华人老板请人开工，第一步竟然是打电话去问PERKESO要不要通知？\n\nHR不要酱紧张哦。\n\n很多老板以为，请个人需要大费周章去通知所有政府部门，甚至还要花大钱去请外面昂贵的tax consultant来教。\n\n其实根本不用这样。\n\n今天直接教你三个中小企业老板一定要懂的合规做法，不用花冤枉钱。\n\n第一个，搞懂Section 45F的最新暂缓期政策。\nPERKESO官方此前已经明确说明，对于这个vacancy-reporting requirement，会有最长两年的enforcement moratorium。\n especially让micro businesses有时间适应，期间重点是education和voluntary compliance，不需要自己吓自己。\n\n第二个，用人话去核对政府的新政策。\n不要每次看到网上有不同的声音就乱了阵脚，LHDN、JTK、PERKESO、EPF各自的条例，其实都有官方的依据。\n跟着官方的指引走，停止盲目猜测，做informed business decisions。\n\n第三个，把公司的基本文件准备好。\nEmployment contract、employee handbook还有job description，这些日常最基本的东西做好合规。\n准备好这些文件，带着它们去对照检查，就能看出公司有没有潜在的compliance gaps。\n\n以前很多老板，面对LHDN或者各种新政策跟不上，去上accounting firm的课又听不懂，要问东西完全没门。\n现在有一个配套，能让你直接掌握看财报，税务和电子发票的全新更新内容。\n\n想要合法省税又不需要听那些太专业听不懂的术语？\n直接点击主页链接了解SME 360 Mastery。", "tags": "学习做女儿的老爸, 希望能在爱中长大培养独立个性又爱自己的女人", "bait": false, "type": "Image", "likes": 83, "comments": 0, "er": 5.85, "followers": 1418, "date": "2026-11-22", "url": "https://www.instagram.com/p/DgC9N7EjxZr/", "video": false, "ratio": 0, "score": 5.85, "status": "未处理", "x": 9.3}, {"id": "DgMCcCkKQWk", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "小编：你讲你的，我听我的。🎤😂\n\n想知道 Zen 到底在“唱”什么？记得锁定我们的直播，一起抓紧年底最后的机会，做好个人税务规划！💰\n\n🎙️ 主题：2026 个人减免年底冲刺\n\n📅 2026年12月1日（二）\n⏰ 8:30 PM\n📱 Facebook Live 免费直播\n🔗 https://www.facebook.com/share/1ADCkCoCPw/", "transcript": "NikNik 你知道嗎在這個雙十二如果你真的是想要換手機或者要繼續你的GIM membership只要在這個年底你可以消費得到還是有機會可以拿到這個Tax Relief可以減稅的你知道嗎GaoGaoWhat's in GaoGao deals?ZaminaMinaAaWakaWakaAaZaminaMina ZagaleThis time for AfricaNik 我跟你講你知道嗎這個西亞啦 亞科檢查啦或者資料啦最高有1000塊的RELIEF如果你是疫苗接種也是最高1000塊的RELIEF還有還有Full medical checkup也是最高1000塊的RELIEFBaby SharkDoo do do do do doBaby SharkDoo do do do doBaby SharkDoo do do do doBaby SharkBaloboBaloboHey yo hey yo BaloboHey yo hey yo Babudong小朋友快快來快快來幫我們把Balobo", "brk": "Hook类型: 痛点直击+无厘头反差\n结构: 抛出年底省税福利 → 搞笑唱歌分散注意力/念清单 → 预告直播引导关注\n为什么火: 用热门洗脑歌和搞笑互动把生硬的税务减免政策变得好玩好听\n改编角度: 针对老板华人老板听不懂Accounting Firm专业课的痛点，用人话+搞怪口播盘点LHDN/EPF政策，引出SME 360 Mastery课程", "my": "老板，你还在听网上的那些酱紧张消息，以为请人或者报税要花几万块吗？\n\n很多中小企业老板以为，政府的新政策太复杂，自己看财报根本看不懂。\n大家以为一定要花大钱去找大间 Accounting firm，才能搞定税务和合规。\n\n其实真的不是酱的。\n真正的原因是，你没有用人话加特别教学方式，去掌握那些老板必懂的税务更新。\n\n今天跟你分享三个普通老板也能做到的合法省税方法。\n第一个方法，学会看财报和税务的全新更新。\n不用去背那些太专业的会计术语，只要掌握核心重点。\n这样做可以帮你合法省税，不用怕 LHDN 突然来找。\n花一点时间去了解，每个月只要跟上 SME 360 Mastery 的节奏就行。\n上完课的老板都说，比起其他 Tax consultant 讲得更容易明白。\n\n第二个方法，处理 HR 和员工合规。\n不管是看 employment contract 还是 Employee Handbook，都要自己先核对一遍。\n这样可以避开不必要的风险，保护好你的企业。\n你可以花时间把这些文件准备好，跟着课程一起来检查。\n检查完之后，你就知道公司有没有 compliance gaps。\n\n第三个方法，把税务规划变成日常习惯。\n不要等到年底才来慌，每次有新政策出来就先看官方是怎么说的。\n这样你就能做出 informed business decisions，不用再猜。\n花一点心思去了解，跟着正确的方向走。\n做完之后，你的企业就能稳稳地做到 audit-proof。\n\n以前很多老板跟不上政府的新政策，不知道网上的消息是真是假。\n要去问 Tax consultant，又没有门路，常常不知所措。\n现在用了对的方法，看财报和税务变得很简单，老板自己也能做合规决策。\n\n如果你想用人话搞懂税务和财报，不用再盲目猜。\n现在就点击主页链接，了解 SME 360 Mastery 的详情。", "tags": "", "bait": false, "type": "Video", "likes": 26, "comments": 3, "er": 4.79, "followers": 606, "date": "2026-11-26", "url": "https://www.instagram.com/p/DgMCcCkKQWk/", "video": true, "ratio": 0, "score": 5.78, "status": "未处理", "x": 0.9}, {"id": "DegDIPTCZny", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "Even Tax Buddy cannot tahan already. 😷🥲\nDrink more water and wear your mask, guys! 💧\n\nSome things are beyond our control. Tax planning doesn’t have to be one of them.\n\nCome join our FREE WEBINAR and navigate the latest BUDGET 2027 updates with us.\n\nWe might not be able to clear the haze, but we can definitely help clear up those tax questions for you! 😄\n\n📅 21 October 2026 (Wednesday)\n💻 Live on Zoom\n\nEnglish session: 10.30am –12pm\n👉 https://bit.ly/4dHGDaN\n\nMandarin session: 2.30pm – 4.30pm\n👉https://bit.ly/4s3Kp4h\n\n#YYC #Budget2027 #taxPOD #SimplifyingTax #haze", "transcript": "", "brk": "Hook类型: 热点借势+痛点直击\n结构: 借烟霾天气引发共鸣 → 引出税务无法控制但能规划 → 顺势推出免费网课\n为什么火: 巧妙结合时事热点(烟霾)做比喻,顺理成章切入老板焦虑的税务话题\n改编角度: 用大马老板听得懂的人话,结合LHDN/EPF政策混乱痛点,推广Annie的SME 360 Mastery合法省税网课", "my": "老板，最近政府新政策一直换，LHDN、JTK、PERKESO 各讲各的，你是不是也看到头很大了？\n\n很多中小企业老板以为，要搞懂这些复杂的税务和劳工法令，一定要花大钱请大间 Accounting firm，或者自己去读那些看不懂的专业条文。\n\n其实真的不用酱紧张。问题就卡在，你每天在网上盲目乱猜，却没有找到一个真正听得懂、用人话解释给你听的方法。\n\n今天就教你三个中小企业老板一定要懂的实用方法。\n\n第一个方法，学会看懂最核心的财报。不需要复杂的会计专业，用简单的方式看懂公司每个月的现金流，知道钱花在哪里，才不会在查账的时候乱了阵脚。\n\n第二个方法，搞懂合法省税的实际操作。不要去碰那些危险的灰色地带，跟着合规的框架走，用合法的管道帮公司把税务理清楚，一年下来省下来的都是纯利。\n\n第三个方法，把公司的 HR 合同和员工手册拿出来重新对一次。对照最新的劳工法令，把里面潜在的合规漏洞找出来补好，这样面对各个部门来检查的时候才不用慌。\n\n以前很多老板公司没有 Tax Consultant，遇到问题根本不知道可以问谁，只能自己每天在网上猜。\n\n用对方法以后，你就能清清楚楚掌握公司账目和税务，不用再每天担心政府部门的新政策。\n\n如果你也想用人话搞懂税务和财报，直接私信我了解 SME 360 Mastery，我们里面见。", "tags": "YYC, Budget2027, taxPOD, SimplifyingTax, haze", "bait": false, "type": "Image", "likes": 34, "comments": 0, "er": 5.61, "followers": 606, "date": "2026-10-15", "url": "https://www.instagram.com/p/DegDIPTCZny/", "video": false, "ratio": 0, "score": 5.61, "status": "未处理", "x": 0.9}, {"id": "DgWbChahK6z", "tracker": "Annieway 96 竞对", "competitor": "taxpod_my", "caption": "你绝对没看过这样的 Zen 🤣\n为了宣传这场直播，Zen 也是拼了！\n你们一定要来听这场直播，不然以后听到税务，脑海里就真的只剩下 Baby Shark 了🥹\n\n🎙️ 主题：2026 个人减免年底冲刺\n📅 2026年12月1日（二）\n⏰ 8:30 PM\n📱 Facebook Live 免费直播\n🔗 直播链接： https://www.facebook.com/share/1ADCkCoCPw/\n\n明天见！👋", "transcript": "ad Hunger義重寶貝殺咚咚咚咚寶貝殺你想笑想笑想笑想笑想笑想笑想笑巴羅波巴羅波嘿唷嘿唷嘿唷嘿唷嘿唷他笑起我笑起你跟我講要用音讀要用音讀嘿唷巴羅波巴羅波嘿唷嘿唷巴羅波崩潰了我真的崩潰了崩潰了崩潰了好 再來我們專業一點 均一地 遠遠臨時遠遠都是遠遠來的小朋友快快來快快來小朋友快快來小朋友快快來小朋友快快來小朋友快快來小朋友快快來小朋友快快來小朋友快快來小朋友快快來你要跳舞一下也可以要穩定對 跳跳你要對著對 跳跳很好 很活潑然後Baby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to youBaby shout out to you老婆婆快快來老婆婆快快來老婆婆Youtuber我很serious有人請老婆婆來幫她保羅波的說對啦有時候小朋友有時候小朋友有時候小朋友有時候小朋友有時候小朋友有時候小朋友老婆婆快快快來老太婆老婆婆老太婆一個是老太婆的啦最後決定用小朋友代替老婆婆小朋友快快來好聽一點啦 我像小朋友啦好聽一點小朋友快快快來", "brk": "Hook类型: 反常识与娱乐化冲突\n结构: 搞笑造势 → 崩溃自嘲 → 严肃切入主题\n为什么火: 用荒诞的Baby Shark洗脑梗反差播报税务直播，打破专业枯燥印象\n改编角度: Annie可借用“老板听会计讲税务像听Baby Shark一样崩溃”拍反差短剧，带出“用人话学合法省税”", "my": "崩溃了我真的崩潰了，中小企業老闆每天看政府新政策真的會崩潰。\n很多老闆以為，聽 accounting firm 的課要學會計底子，聽不懂就要花大錢請 Tax Consultant。\n其實不是，中小企業通常沒有 Tax Consultant，要問東西沒門，跟不上是因為沒人用人話講政策。\n第一點，看財報和税务更新，可以用 RM 3600 的 SME 360 Mastery，1 個配套讓你掌握看财报，税务和电子发票的全新更新内容。\n第二點，用人話加上特別教學方式，學會合法省税，不用去背太專業的會計術語。\n第三點，直接在 WhatsApp 問 Annie 老師，不用自己盲目猜測網上的消息。\n以前華人老闆去上 accounting firm 的課，太專業聽不懂，LHDN、JTK、PERKESO、EPF 各有各的說法。\n現在只要跟着用人話的教學方式，就能合法省税和理财，自己掌握企業財務規劃。\n想了解 SME 360 Mastery 的老闆，直接看主頁鏈接。\nStop guessing. Start making informed business decisions.", "tags": "", "bait": false, "type": "Video", "likes": 22, "comments": 0, "er": 3.63, "followers": 606, "date": "2026-11-30", "url": "https://www.instagram.com/p/DgWbChahK6z/", "video": true, "ratio": 0, "score": 3.63, "status": "未处理", "x": 0.6}, {"id": "DgUprFsj73W", "tracker": "Annieway 96 竞对", "competitor": "ancgroup_official", "caption": "⚓ 最详细的印花税政策解说： Purchase Order 和 Quotation 都要盖章？税局的逻辑，你接受吗？\n.\n⚓ Detailed explanation on LHDN's new stamp duty policy - Purchase Order and Quotation needs to stamp. \n\n#ANC #ANCGroup #songliew #stampduty #lhdn #tax #business #hardship #stamping", "transcript": "內陸稅務局我們的LHDN就在2026年11月23日的時候在場全國行業協會還有商會的這個交流會的時候在他們的這個presentation裡面就提到Purchase Order還有Cordination 報價單是需要繳印花稅的Supposite 我是宋這當然就引發了上屆的強烈的討論爭議還有不滿這邊跟大家解釋一下當中的邏輯還有到底它合不合理所以這個視頻會有一點點的比較technical一點不要技術一點所以大家可以耐心的聽一聽第一是我們的這個印華稅法令1949年那在這個法令裡面就講到說只要是instrument就必須要蓋漲當然當中也有提到如果沒有蓋道章的話這個文件這個合同就沒有辦法去呈上去法庭作為一個合法的一個文件可是當然在中間就有提到說即使裡面有上庭都好你還是得蓋漲第二點是講到它的範圍它範圍其實還蠻廣不過大致上可以分為這幾種第一是它的商業協議還有一般的合同第二是不動產的轉讓的合同還有文書第三是租賃還有租月的協議第四是金融的貸款還有擔保文書第五是股權還有資本市場的一些文書包括你們滿輩股票都是有印華稅的我們講一下第三個點確實過去以來都有講到只要是講到合同 agreement的話只要有法律約束的話就必須要蓋漲可是為什麼這個 purchase order我們的採購單還有報價單稅務局認為是要蓋漲的呢根據它這個presentation的這個分享的思維和邏輯就是因為這些 PO跟這些 quotation都附有法律的約束力只要它有要約就是有 offer有接受 就是 acceptance有對價 就是有 consideration然後只要有 intention to create legal relation表示說只要有一個法律的關係意圖就是講如果裡面有還錢我可以 take legal action的這種看法的話它就把這一項跟印華稅的這個付表for schedule的第 22 E A 項就連在一起在這個 22 E A 項裡面就有講到說只要是有存在付款的責任還有付款的義務的話都可以當是印華稅法令下的一個 instrument必須蓋漲的文件如果它是根據 22 E A 來計算的話這一個印華稅是 0.5%的那這 0.5% 的印華稅是由誰來承擔呢它是由買家來承擔所以你可以預計你的成本將會提高 0.5%第四 我們在這裡分享一下LHDN 分享的兩個案例它總共分享四個案例可是我覺得這兩個比較重要第一個是獲到付款的商業商品的採購表示說如果你們買的時候你們的 PO 或者是沒有 quotation是 on cash on delivery的就是現錢交錢的話將這一個是可以獲免印華稅的它不像我們會欠錢這種狀況所以 security 沒有在所以這種 case 是可以獲免的第二個案例就是如果它附帶賬棋的商業商品採購的話例如這個 PO 裡面或者 quotation 裡面有提到你必須要在 60 天裡面或者 30 天裡面要付錢然後它有付款的賬棋條款的話這樣它就可以把它當成是22億的這個 item來去徵收印華稅這邊它給的例子不是跟這服務因為服務的話大致上大家都可以接受這個是印華稅的範圍可是它在這個例子裡面針對的是獲品而不是不動資產是獲品這邊我給予大家我自己的一些看法那這只是針對我自己一個人的看法也不構成任何的一些稅務的質詢第一 這裡要強調的是這個印華稅法令它畢竟是一個舊的法令表示說它根本沒有改法律它都是跟這舊的法令只是它用了不同的 interpretation去讀這一個法令它突然間改變它的想法它覺得應該是這樣子讀的那如果這個說法成立的話表示說 PO 的購物都必須蓋漲而且會開始罰款那個罰款是如果超過 30 天裡面有蓋漲的話然後是少過三個月的話就是 50 塊或者是 10% of your total的那個要繳的印華稅較高的那個就是罰款第二呢如果你超過三個月都還沒有蓋漲的話將它的罰款是 100 塊或者是 28%of your total的那個 stamp duty表示說如果這個說法真的成立的話將它們就有權利去開始罰款並且可以追溯過去沒有蓋漲的PO 跟 Codation那當然我覺得有一個很不合理的地方就是如果有附帶漲期就要蓋漲的話那是不是表示以後所有的發票所有的 invoice只要你們有一個 30 天的一個漲期的話基本上每一張 invoice都要去蓋漲了第二那如果這個交易到後面不成立它只是 CodationCodation 到後面還在 Codation 賽料過後它發現到也不適合我還是 快點 Cancer或者是它的 PO賽料過後有很多Variation Order 有東西蓋在這個情況下能不能退款或者是能不能調整答案是不可以的第三2027年的這個總小型企業的所得稅就降低 1%聽起來 好消息但隨之而來的就是各種不同的方式去整稅在印華稅其實 0.5%算起這個賬來還是很多的那除了這個 0.5% 之外其實真正最大的成本是中間的合規的成本所以你要包括請人來做這項工作要去看這個 Item到底 4th 再哪一個 Item然後到後面有一大堆的爭議要跟 LHDN 去澄清什麼什麼這樣這兩點尤其是後者才是讓商家最刺不消的第四稅務局的看法不完全正確這裡可以跟大家分享一個 Case Law這個 Case 呢是講到一間公司叫做 CMS Infra-Trading省rave-Hot 被 LHDN當然在這個 Case Law 裡面最主要的是講到這個稅務局他就用了 Public Ruling來跟納稅人講說你不能這樣子做因為 Public Ruling 有這樣子寫了可是這個法官到後面這個上訴法院就講到說Public Ruling這些 Guidelines他純粹只是 Guidelines純粹只是內陸稅務局的一些看法跟一些解釋跟 Example不可以用它來 OverwriteBulimentary Legislation也就講說你不能哪來去蓋掉我們真正的法令但還是那句不代表他們是正確的到後面還是要上法庭才知道到底誰對誰錯那除了這個 P.O. Codation還要蓋帳之外還有另外一個部門是我覺得也是蠻不合理的就是從 2027 年 1 月開始每個僱主請人的時候都必須要跟叔叔書信通知如果請到人過後7 天之內也要書信通知要不然罰款最高可以去到 5 千塊那我在這裡代表我自己可能代表馬來西亞的上家們恳請我們的政府不要再高高占了不要這麼罰情寒希望你們不要把罰款當成 KBI生意已經很難做了而這個生意並不是因為其他的國家的競爭或者是行業的競爭弄死而是給自己國家的合規搞死被一些無裡頭的政策打死也希望政府可以去參考一下我們鄰國的一些硬化稅的政策那硬化稅的政策只是針對指定的一些 instrument 來增稅而不是什麼鬼都要增稅真的是要做死上家嗎上個稅我是宋這裡希望政府可以認真的看待這件事情接下來 ANC 會舉辦一個 AI 的課程教你如何用 AI 來寫你們需要的工具同一個時間在同一個月我們也會舉辦我們的財稅戰略教你們如何去看你們的財報還有如何去計算你們的稅務在這一堂課裡面會把所有的一些 Excel 的 template 都交給你們有興趣的朋友可以在留言區找到這一個註冊連結百分之百 HID Claimable如果過去有參加過財稅戰略的朋友是可以辦假復興的那我們到時間拜拜", "brk": "Hook类型: 痛点直击\n结构: 抛出LHDN新政策震撼弹(PO/报价单要打印花税) → 拆解旧法令与逻辑漏洞 → 痛陈企业合规与罚款成本 → 给出专业避坑与抗辩建议\n为什么火: 直击中小企业老板对LHDN新政策的焦虑与愤怒，把生硬的税务条款用大白话讲透，引发强烈共鸣与转发。\n改编角度: 针对华人老板听不懂Accounting firm专业课的痛点，用人话拆解LHDN新政策与合法避税，顺势引出SME 360 Mastery课程。", "my": "最近老板们都在群里讨论，LHDN 说 Purchase Order 和 Quotation 报纸上讲要给印花税，成本是不是又要加重了？\n\n很多中小企业老板以为，只要是生意上的单据，全部都要老老实实去盖章付钱，不然就会中罚款。\n\n其实不是这样的，大家先不要自己吓自己。\n\n第一，我们要懂法令。LHDN 的政策更新大家常听错，网上的声音又很多，每个部门讲的不一样，去问 accounting firm 呢，又讲得太专业听不懂。\n\n第二，看合同。做生意常常要看法律约束，但如果是现钱交易或者没有拖账期的，很多情况根本不用像你想的那样去处理，合规不是盲目给钱。\n\n第三，找对方法。很多老板没有 tax consultant 可以问，遇到这种政策更新根本不知道怎么核对，其实只要用对人话教学，看懂税务和合规底线，就能避开不必要的冤枉钱。\n\n以前很多老板听到 LHDN 的新消息就慌张，不知道网上的信息哪一个才对，卡在中间不知道怎么办。\n\n现在用 S SME 360 Mastery，带你用人话看懂最新的税务更新，不用再盲目猜政策。\n\n想要合法省税跟上政府新政策？点击主页链接了解 SME 360 Mastery。", "tags": "ANC, ANCGroup, songliew, stampduty, lhdn, tax, business, hardship, stamping", "bait": false, "type": "Video", "likes": 160, "comments": 6, "er": 1.61, "followers": 10296, "date": "2026-11-29", "url": "https://www.instagram.com/p/DgUprFsj73W/", "video": true, "ratio": 0, "score": 1.73, "status": "未处理", "x": 1.0}, {"id": "Dgwxt1SmuFc", "tracker": "Annieway 96 竞对", "competitor": "ancgroup_official", "caption": "⚓ 请人要通知SOCSO 是嫌我们太的空 没事做吗？\n⚓  Hiring Requires Notifying SOCSO? As If Employers Don’t Have Enough to Do!\n\n#SOCSO #PERKESO  #马来西亚 #招聘新规 #ancgroup #songliew #TalkSong", "transcript": "请人要通知酥酥到底什么一回事嘞是闲我们的空美仕做吗是啊 你不知道吧稍稍稍稍 我这送这个法律employment insurance systemav signav management act2020已经Gasette了已经变成一个真正的法律了当中的这个第45F条文是在1月2号开始执行这个W已经讲两步到次了所以快速跟你们讲解一下可是有一些新的消息要跟大家分享首先第一 is在你们正式拼用如果你们的那个Position有空缺或者是有性职位的时候你们必须要先输信通知不接受这个位置的存在第二是在你这个职位正是有人填补了过后的气田以内你们必须要去再次书面通知不接受不然他可以罚你第一次最高1000第二次最高3000第三次最高5000块去年还没有解决之前目前为止我们还没有看到所说发布任何的公告跟一些指南不过呢我那时候就在网上查查查一下我就看到一个非常有趣的一个公告这公告是Pikm的公告当中就有提到这些所说的细节第一是这个45F针对的是有75位员工以上的制造商或者是如果是其他行业的话至少30位员工以上第二这空缺的位置必须是BSNMasko 1-4YG人员或者是薪水至少3000块的员工想要去通知这边讲的是广告通过MyFutureJob去打广告相信是所说要他们申报的一个第三如果是Internship实习生不超过三个月的认职的这个期间或者是家里的用人啊Internet TransferInternet PromotionSacrument等等这些可以不需要通知但这里还是要跟大家澄清一下也有我们所看到的这个公告并不是官方的公告而是另外一个所学的公告所以大家还是要等官方的公告为准啊接下来我们会有雇主税务责任的课程会讲到如何去规划你的PCB把你们的个人所得税尤其是员工的心情配套占好来给到最低的PCB甚至教你如何去算你的PCB有兴趣的朋友可以在留言去打ETO我会把连接发给你们HRD Claimable傅希臣还是搬家的哦我们到时间拜拜", "brk": "Hook类型: 痛点直击 + 新政吐槽\n结构: 吐槽新法规 → 拆解硬核条文(罚款) → 引出非官方细节提醒 → 软广转化带课\n为什么火: 直击老板嫌麻烦痛点，精准切中LHDN/SOCSO新规焦虑，用大白话解释复杂法令。\n改编角度: 针对老板听不懂Accounting firm专业课的痛点，用Annie的“人话”拆解最新SOCSO 45F与合规避罚。", "my": "请人要通知PERKESO到底怎么回事，是嫌我们老板平时不够忙吗？\n很多HR和中小企业老板看到网上的消息，每天都跟着紧张，生怕一不小心又中罚款。\n其实不需要通知PERKESO我们要请人，HR不要酱紧张哦。\nPERKESO官方此前已经明确说明，对于Section 45F的vacancy-reporting requirement，会有最长两年的enforcement moratorium，也就是执法暂缓期。\n第一，这个暂缓期主要是让SME和micro businesses有时间去适应，期间的重点是education和engagement，而不是直接开罚单。\n第二，政府推行这些政策的目的，是要帮中小企业慢慢走向phased和voluntary compliance，而不是让大家每天猜来猜去。\n第三，网上的各种传闻和解读很多，老板们不需要自己去瞎猜，跟着官方的最新公布走最稳妥。\n以前大家一看到新政策出来，就要到处问人、上网查半天，最后还是听不懂accounting firm那些太专业的解释，不知道该怎么合规。\n现在你可以直接通过SME 360 Mastery，用人话加特别教学方式，把税务、财商和这些最新的合规要求一次过掌握清楚。\n想了解更多老板必懂的税务和合规更新，直接在主页链接了解SME 360 Mastery，我们带你合法省税、安稳过关。", "tags": "SOCSO, PERKESO, 马来西亚, 招聘新规, ancgroup, songliew, TalkSong", "bait": false, "type": "Video", "likes": 101, "comments": 23, "er": 1.2, "followers": 10296, "date": "2026-12-10", "url": "https://www.instagram.com/p/Dgwxt1SmuFc/", "video": true, "ratio": 0, "score": 1.65, "status": "未处理", "x": 1.0}, {"id": "DfbwJ0WGjH8", "tracker": "Annieway 96 竞对", "competitor": "nicholaschu_financial_advisor", "caption": "因为州选，居然让财政部副部长认真听我讲话。呵呵呵呵😄\n\n当任何人在分享时，副部长都非常认真聆听与记笔记。而且每个人的分享后他也一一给予积极回应。\n\n非常认同民主行动党的元老丹士里林吉祥分享的国家终极目标，一个不分种族马来西亚人的马来西亚。从现在的政治结构上我们有着先天性的困局，但每个有胸怀大志的政治领袖应该要以这志向领导国家，国家才能在这盏明灯中逐步走向正确的道路。\n\n愿大家用手中一票，选出正确候选人，未来再经历多几届改选后让对的候选人逐步做对的事。\n\n选民的力量就是来自持续性调整中做选择\n\n#讲当然容易_现实肯定很骨感_不过没有希望没有方向才是更大问题。", "transcript": "", "brk": "Hook类型: 身份共鸣与借势曝光\n结构: 晒政要合影/现场合规记录 → 分享核心体悟与宏大愿景 → 呼吁理性投票与长期主义\n为什么火: 利用名人/政要背书引发好奇，结合时政热点建立专业且有社会责任感的高端人设。\n改编角度: 借中小企业老板对政府新政策跟不上的痛点，把“听政要讲话”转化为“把LHDN/EPF政策用人话讲给老板听”。", "my": "老板上完accounting firm的课，为什么还是听不懂？\n\n很多老板以为，公司要合法省税，一定要花大钱请大牌Tax Consultant。\n其实不是，中小企业老板缺的不是顾问，是用人话讲政策的导师。\n\n第一，不要盲目去查网上的各种消息。\nLHDN、JTK、PERKESO、EPF各有各的声音，老板根本不知道该听谁的。\n用人话加特别教学方式，教会大家如何合法省税。\n老板不用猜，直接看官方怎么说。\n\n第二，不用担心政府政策跟不上。\n很多新政策出来，HR不要酱紧张哦。\n官方其实有给缓冲期，让中小企业有时间去适应。\n了解清楚 Section 45F 这些条例，合规其实没有想象中那么难。\n\n第三，看懂财报和税务不用考专业文凭。\n1个配套让你掌握看财报，税务和电子发票的全新更新内容。\nStop guessing. Start making informed business decisions.\n跟着适合中小企业的实用课程，老板自己就能做出正确的商业决定。\n\n以前老板要问东西没门，面对新政策只能跟盲头苍蝇一样到处乱猜。\n现在有一个配套，专为中小企业华人老板服务。\nSME 360 Mastery，市场价虽然很高，这里只需要 RM 3,600。\n点进主页链接了解更多详情。", "tags": "讲当然容易_现实肯定很骨感_不过没有希望没有方向才是更大问题", "bait": false, "type": "Carousel", "likes": 9, "comments": 0, "er": 0.63, "followers": 1418, "date": "2026-11-07", "url": "https://www.instagram.com/p/DfbwJ0WGjH8/", "video": false, "ratio": 0, "score": 0.63, "status": "未处理", "x": 1.0}, {"id": "De1BLzTAbV6", "tracker": "Annieway 96 竞对", "competitor": "ancgroup_official", "caption": "⚓️ 华阳菜单风波越闹越大！为何马来网民和华裔网民都不满意？\n⚓️ Oriental Kopi’s Menu Controversy Escalates! Why Are Both Malay and Chinese Netizens Unhappy?\n\n#OrientalKopi #华阳 #华阳餐饮 #湿湿税 #TalkSong #songliew #ancgroup", "transcript": "最近知名的茶餐室華洋Oriental Copy因為一份菜單就竟然引發了雙面杯葛的危機稍稍水我是宋事情的這個導火線是有網民就發現到華洋明明打了Jakim的親真認真哈勞擁有大量的有足顧客但菜單上只有中文還有英文缺少了馬來文這不僅引發了部分網民的杯葛神浪跟被上升到了不尊重國語的一個民族尊嚴的正義面對這個風波華洋的創辦人Nadu陳健成就迅速的出面道歉曾經公司早已在設計這加入馬來文的新菜單沒想到一波未平一波又起網上就突然流出了華洋為了迎合馬來市場徹底刪除中文的假交機和一些偏薄的截圖那結果呢就觸動了華社的神經惹怒華裔的網民反過來大喊要抵制忘本這彼得老闆不得不再次曾經品牌從未也絕不會刪除中文那其實馬來西亞是一個多元種族的國家我們的第一語言和官方語言是馬來語第二語言則是英文雖然我心裡是會這樣子覺得就是如英文大家看得懂不就好了嗎但規則畢竟是規則這件事情對我而言是跟種族沒有關係為什麼講到規則呢因為在法律面前這就是硬性的一個規定根據《茂小布》的2020年價格管制還有反暴力的指令下任何商家提供的服務還有價格的列表只要原本不是使用國語的就必須要附上國語的翻譯也就是講要國語或者是國語的翻譯如果沒有遵守的話代價是非常沉重的個人或者是獨自企業的老闆最高罰款是5萬領級如果是私人有限公司的話最高可以罰到10萬領級還是那一句啦個人看法啦有時候也很難去翻譯吧對不對就如果我們講說難道就要教他DaggingDurangD確實一些翻譯上真的是有一些挑戰這場風波表面上是企業在語言服務上的一些束縛但實際上是大馬多語言社會中語言合規還有群體敏感度的一些碰撞那之前就有很多新聞講到說那個Sineboard也要馬來文等等的嘛對不對那既然在馬來西亞開門做生意了加上馬來文不僅只是手法也能保護所有消費者的自信權那避免這種因為誤解而導致的種族情緒發酵的公關災難這裡想問一下大家你們去餐館吃飯的時候你們看到的菜單合規了嗎不妨留言給我知道那這裡不要把這個餐館的名字放上就是跟我講你有沒有看到合規就好了不要把他們的名字放上拜託我不想用我這個文帖到後面被攻擊就這樣上桌所以我是宋我們下個視頻見Bye", "brk": "Hook类型: 热点争议/痛点直击\n结构: 热门风波事件 → 法律条文解读 → 罚款代价警示 → 提醒老板合规\n为什么火: 结合全网热议的大马餐饮品牌争议，用法律条文切入，戳中老板对合规风险的焦虑。\n改编角度: 借华阳菜单风波切入，提醒华人老板：LHDN、JTK、EPF等政府新政策和合规细节每天都在变，别等中罚单才来烦，上Annieway 96帮中小企业搞懂最新规章。", "my": "老板们，最近华阳菜单的风波闹得这么大，你是不是也跟着心惊胆战？\n\n很多华人老板以为，开店做生意只要东西好吃、账目算清楚就好了，根本不管什么语言规范、各种部门的条规。\n\n其实真的不是这样。你看华阳因为菜单上少了一个马来文，两边不讨好，差点引发公关危机。\n\n在马来西亚开店做生意，最怕的就是跟不上政府新政策，各种部门的声音都不一样。\n\n第一点，合规文件不要等被查才来做。不管是LHDN、JTK还是PERKESO，很多老板常常跟不上最新的政府规定，网上的消息也不知道怎么核对。\n\n第二点，不要盲目去猜政府的条规。外面那些Accounting firm的课讲得太专业，又听不懂，老板们通常没有Tax Consultant可以问，遇到问题真的没门。\n\n第三点，找对方法用人话把合规做好。其实只要跟着专业的指导，把税务、财商和新条规搞清楚，就能合法省税又避开罚款。\n\n以前很多中小企业老板遇到这种政策更新，只能自己上网瞎猜，结果白白交了冤枉钱，还要担心被罚款。\n\n现在有了Annieway 96的SME 360 Mastery，只需要RM 3,600，就能让你彻底掌握看财报、税务和电子发票的全新更新内容。\n\n点击主页链接找Annie了解详情，让我们一起合法省税，生意越做越稳。", "tags": "OrientalKopi, 华阳, 华阳餐饮, 湿湿税, TalkSong, songliew, ancgroup", "bait": false, "type": "Video", "likes": 63, "comments": 0, "er": 0.61, "followers": 10296, "date": "2026-10-23", "url": "https://www.instagram.com/p/De1BLzTAbV6/", "video": true, "ratio": 0, "score": 0.61, "status": "未处理", "x": 0.4}, {"id": "De7D6D-gU9N", "tracker": "Annieway 96 竞对", "competitor": "nicholaschu_financial_advisor", "caption": "这几个月忽然多了好些好像很不错的合作项目，都是主动找上我。\n\n过去我总认为给人机会也给自己机会的大家一个尝试的机会，但疫情后的一些变化与机遇，让自己重新看待每个来临的机会，也避免做烂好人了。\n\n今天就正式拒绝了讨论商讨了几个月的合作机会。不是因为发现这人是奸商或者有恶意的出发点，而纯粹察觉如果要和他合作就要长期协调磨合他强势性格。\n\n起初我觉得只要人格没问题，态度及性格强势点，保留点耐性我也应该处理的来，但几次会议后觉得这种模式会让人精神紧绷及累。\n\n放弃合作可能很可惜存在的潜能，但发了电邮后却有着如负重担的感觉，这感觉让我知道人到中年，健健康康好好的活着做着自己可控的能力范围之内事，才最重要啊！\n\n就像曾经有个故事，有个在沙漠骆驼口渴又饿了，左走一时辰有其爱吃的地玉米，右边走一个时辰有解渴的清凉水。\n\n这时牠一下想要玉米，一下想要水，最后在几轮左走几步，右走几步的举棋不定下，渴死在沙漠中。\n\n人有时不是没有机会，就是机会太多，但却没有下定决心要往那个方向好好走一程，这才消耗掉了最珍贵的黄金时间！\n\n明天晚上线上理财课，也好好的和参与者分享。\n\n有兴趣者，留意留言处", "transcript": "", "brk": "Hook类型: 痛点直击+身份共鸣\n结构: 分享拒绝合作的经历 → 悟出中年要懂得断舍离 → 用沙漠骆驼的故事讲聚焦 → 引出明晚的线上理财课\n为什么火: 用真实的中年创业/理财心境引发共鸣，直面精力和机会的取舍，建立真诚专业的人设。\n改编角度: 华人老板常面临太多政府新政策和烂项目干扰，可借此切入如何用财商和数据过滤杂音，专注SME合法省税和核心生意。", "my": "这几个月忽然多了好些主动找上门来的合作项目，不管是做税务规划还是理财咨询，看着都好像很不错。\n\n过去我总觉得给人机会也给自己机会，大家互相尝试一下没坏处，但面对这些接踵而来的项目和各种新政策，如果不懂得做减法，最后只是把自己搞得很累。\n\n今天我就正式推掉了一个商讨了几个月的项目。不是因为对方有什么问题，而是察觉如果要合作，就要花很多时间去协调和磨合，最后只会让自己精神紧绷。\n\n放弃可能存在的潜能或许有点可惜，但把心思放回自己真正擅长的事情上，健健康康、安安稳稳地做好可控范围之内的专业服务，才最重要啊。\n\n中小企业老板常常不是没有机会，就是机会太多，或者是各种政策消息听得太多。\n\n今天听 LHDN 的，明天听 JTK 的，后天又要应付 EPF 和 PERKESO，每个部门都有不一样的说法。\n\n结果大家一下想要这样，一下想要那样，在各种不同的声音里举棋不定，反而消耗掉了宝贵的精力和黄金时间。\n\n其实，做企业理财和税务规划真的不需要去猜，也不需要去听信那些没有依据的网上传言。\n\n第一个方法，直接对照官方的真实政策。比如 PERKESO 官方此前已经明确说明，对于 Section 45F 的 vacancy-reporting requirement，会有最长两年的 enforcement moratorium，也就是执法暂缓期，让企业有时间适应，重点是教育和合规，而不是一上来就开罚单。\n\n第二个方法，用人话去理解和执行复杂的税务和财务合规。很多老板去上传统 accounting firm 的课，觉得太专业完全听不懂，其实只要用简单好懂的逻辑，就能把公司的税务和合规处理好。\n\n第三个方法，把繁琐的税务和财务规划交给系统的课程和专业的指导。不需要自己一个人在各种新政策里摸索，跟着系统化的步骤走，就能一步步把企业的财务基础打扎实。\n\n回想很多老板以前，遇到 LHDN、JTK、PERKESO、EPF 的新政策时，总是到处打听，网上的消息也不知道该信哪个，整天担心被 audit，弄得压力很大。\n\n用了对的方法以后，开始懂得看财报，掌握了税务和电子发票的全新更新内容，面对政府的新政策也能心里有数，不再盲目猜测。\n\n如果你也想用人话搞懂企业税务和财务规划，可以看看我的 SME 360 Mastery 配套，原价 RM 3,600 的内容，能让你一次掌握看财报、税务和电子发票的全新更新内容。\n\n点击主页链接了解详情，我们线上见。", "tags": "", "bait": true, "type": "Image", "likes": 8, "comments": 0, "er": 0.56, "followers": 1418, "date": "2026-10-25", "url": "https://www.instagram.com/p/De7D6D-gU9N/", "video": false, "ratio": 0, "score": 0.56, "status": "未处理", "x": 0.9}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://ixnenfyuxwskckemcktw.supabase.co';
+const ANON = 'sb_publishable_7f6cMrzbddf7GM98U97X4g_ME3WaZIa';
+document.getElementById('updated').textContent = '数据更新于 2026-12-11 11:57 (GMT+8)';
+
+const $ = id => document.getElementById(id);
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---- mission card ----
+function renderMission() {
+  const role = localStorage.getItem('tm_role') || '';
+  const name = localStorage.getItem('tm_name') || '';
+  const pend = DATA.filter(d => d.status === '未处理').length;
+  const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
+  const queue = DATA.filter(d => d.status === '拍摄中').length;
+  const done = DATA.filter(d => d.status === '已处理').length;
+  const m = $('mission');
+  if (role === 'Marketer') {
+    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
+      + ' · 从下面清单直接选,或去雷达细看</div>';
+  } else if (role === 'Content Creator') {
+    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
+      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
+  } else {
+    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
+  }
+}
+
+function orderSections() {
+  // Marketer sees picks first; Creator sees shooting queue first
+  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
+    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  } else {
+    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
+  }
+}
+
+// ---- identity ----
+function meLabel() {
+  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+}
+function showOverlay() {
+  $('oName').value = localStorage.getItem('tm_name') || '';
+  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('overlay').classList.add('show');
+}
+$('oSave').onclick = () => {
+  const n = $('oName').value.trim();
+  if (!n) { $('oName').focus(); return; }
+  localStorage.setItem('tm_name', n);
+  localStorage.setItem('tm_role', $('oRole').value);
+  $('overlay').classList.remove('show');
+  meLabel(); orderSections(); renderMission();
+  refreshStatuses();
+};
+$('meBtn').onclick = showOverlay;
+meLabel();
+if (!localStorage.getItem('tm_name')) showOverlay();
+
+// ---- tabs ----
+document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+    const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
+  }
+});
+
+// ---- status write ----
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' → ' + val, true);
+  } catch (e) {
+    toast('失败: ' + e.message, false);
+  }
+  renderWork();
+}
+
+// ---- 今日工作 ----
+function pillBtn(cls, icon, label) {
+  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
+}
+
+function renderWork() {
+  const pend = DATA.filter(d => d.status === '未处理');
+  const shoot = DATA.filter(d => d.status === '拍摄中');
+  const done = DATA.filter(d => d.status === '已处理');
+  $('stPending').textContent = pend.length;
+  $('stShoot').textContent = shoot.length;
+  $('stDone').textContent = done.length;
+
+  // shooting queue
+  const sl = $('shootList'); sl.innerHTML = '';
+  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  shoot.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
+      + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '已处理');
+    btns[1].onclick = () => setStatus(d, '未处理');
+    sl.appendChild(r);
+  });
+
+  // picks
+  const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
+  const pl = $('pickList'); pl.innerHTML = '';
+  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  picks.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
+      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<span class="hookline">' + esc(firstLine(d.caption))
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '拍摄中');
+    btns[1].onclick = () => setStatus(d, '跳过');
+    pl.appendChild(r);
+  });
+  renderMission();
+}
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// ---- live statuses from Supabase ----
+async function refreshStatuses() {
+  applyStatusCache(); renderWork();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    renderWork();
+  } catch (e) {}
+}
+
+orderSections();
+renderMission();
+renderWork();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
