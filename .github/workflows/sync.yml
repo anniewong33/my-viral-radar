@@ -21,3 +21,12 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python sync_content.py
+      # Facebook 竞对。失败(比如 Apify 额度用完)不挡后面的转录和网页生成。
+      - name: Sync Facebook competitors
+        continue-on-error: true
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FB_RESULTS_LIMIT: ${{ vars.FB_RESULTS_LIMIT }}
+        run: python sync_facebook.py

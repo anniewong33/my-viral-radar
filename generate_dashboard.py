@@ -27,7 +27,7 @@ SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "")  # public key, baked
 # Falls back to sensible defaults so the page still builds before they're set.
 BRAND = os.environ.get("BRAND") or "爆款雷达"
 SYNC_DAY = os.environ.get("SYNC_DAY") or "每周"
-TRACKER_LABEL = {"IG": BRAND + " 竞对"}
+TRACKER_LABEL = {"IG": BRAND + " 竞对", "FB": BRAND + " 竞对"}
 STATUSES = ["未处理", "拍摄中", "已处理", "跳过"]
 
 # comment-bait CTA patterns — require an explicit gated keyword:
@@ -41,6 +41,8 @@ BAIT_RE = re.compile(
     r"|(?i:drop\s+a\s+comment)"
     r"|(?i:type)\s*[\"'“”‘’]?\S{1,20}[\"'“”‘’]?(?i:\s+below)\b",
 )
+
+from sync_facebook import fb_handle
 
 OUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "index.html")
 
@@ -67,6 +69,8 @@ def _handle(name):
     """Normalise a competitor handle the way sync_content.py does, so the two
     scripts always agree on what '@Nike' and 'instagram.com/nike/' mean."""
     n = (name or "").strip()
+    if "facebook.com" in n:
+        return fb_handle(n)
     if "instagram.com" in n:
         parts = [p for p in urllib.parse.urlparse(n).path.split("/") if p]
         if not parts or parts[0] in ("p", "reel", "reels", "stories", "tv"):
@@ -109,6 +113,7 @@ def normalize(r):
     er = r.get("engagement_rate") or 0
     return {
         "id": post_id,
+        "platform": "fb" if r.get("tracker") == "FB" else "ig",
         "tracker": TRACKER_LABEL.get(r.get("tracker"), r.get("tracker") or "AI Competitors"),
         "competitor": r.get("competitor") or "",
         "caption": caption,
@@ -367,6 +372,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--border-hi); }
   .theme .ic { width: 15px; height: 15px; }
+  .plat { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .plat button { min-width: 48px; padding: 5px 12px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--muted); font: 600 13px var(--font); cursor: pointer; }
+  .plat button:hover { color: var(--text); }
+  .plat button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
@@ -405,7 +416,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     </div>
     <div class="search"><svg class="ic"><use href="#i-search"/></svg>
       <input id="fSearch" placeholder="搜文案 / hashtag / 账号"></div>
-    <select id="fTracker"><option value="">全部 Tracker</option></select>
+    <div class="plat" id="plat" role="group" aria-label="平台">
+      <button type="button" data-p="" aria-pressed="true">全部</button>
+      <button type="button" data-p="ig" aria-pressed="false">IG</button>
+      <button type="button" data-p="fb" aria-pressed="false">FB</button>
+    </div>
     <select id="fComp"><option value="">全部 Competitor</option></select>
     <select id="fSort">
       <option value="x">按 爆款倍数 (vs 自家平均)</option>
@@ -434,7 +449,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <div class="empty" id="empty" style="display:none"><svg class="ic"><use href="#i-search"/></svg>没有符合条件的帖子</div>
   <div class="more" id="moreWrap" style="display:none"><button id="moreBtn">载入更多</button></div>
 </main>
-<footer>数据来源 Supabase · __SYNC_DAY__自动更新 · 状态更改即时同步全团队 · 视频由 Instagram 官方 embed 播放</footer>
+<footer>数据来源 Supabase · __SYNC_DAY__自动更新 · 状态更改即时同步全团队 · 帖子由 Instagram / Facebook 官方 embed 显示</footer>
 <div id="toast"></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
@@ -474,9 +489,18 @@ function toast(msg, ok) {
 }
 
 // filters
-const comps = [...new Set(DATA.map(d => d.competitor))].sort();
-comps.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = '@'+c; $('fComp').appendChild(o); });
-[...new Set(DATA.map(d => d.tracker))].forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; $('fTracker').appendChild(o); });
+let curPlat = '';
+DATA.forEach(d => d.platform = d.platform || 'ig');
+const profileUrl = d => d.platform === 'fb'
+  ? 'https://www.facebook.com/' + (/^[0-9]+$/.test(d.competitor) ? 'profile.php?id=' : '') + d.competitor
+  : 'https://www.instagram.com/' + d.competitor + '/';
+function fillComps() {
+  const sel = $('fComp');
+  sel.length = 1;  // keep the "all competitors" option
+  [...new Set(DATA.filter(d => !curPlat || d.platform === curPlat).map(d => d.competitor))].sort()
+    .forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = '@'+c; sel.appendChild(o); });
+}
+fillComps();
 
 function matchQ(d) {
   const q = ($('fSearch').value || '').trim().toLowerCase();
@@ -484,8 +508,8 @@ function matchQ(d) {
 }
 
 function basePool() {
-  const t = $('fTracker').value, c = $('fComp').value;
-  return DATA.filter(d => (!t || d.tracker === t) && (!c || d.competitor === c) && (!videoOnly || d.video)
+  const c = $('fComp').value;
+  return DATA.filter(d => (!curPlat || d.platform === curPlat) && (!c || d.competitor === c) && (!videoOnly || d.video)
     && matchQ(d) && PRESETS.every(p => !presetOn[p.k] || p.f(d)));
 }
 
@@ -529,7 +553,10 @@ const io = new IntersectionObserver(entries => {
       const el = e.target, pid = el.dataset.pid;
       if (!el.querySelector('iframe')) {
         const f = document.createElement('iframe');
-        f.src = 'https://www.instagram.com/p/' + pid + '/embed/';
+        const d = byRec[pid];
+        f.src = d.platform === 'fb'
+          ? 'https://www.facebook.com/plugins/post.php?show_text=true&width=350&href=' + encodeURIComponent(d.url)
+          : 'https://www.instagram.com/p/' + pid + '/embed/';
         f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media';
         el.appendChild(f);
       }
@@ -582,7 +609,8 @@ function card(d, idx) {
     <div class="meta">
       <div class="row1">
         <span class="handle" title="拖到上方 tab 即可归类">${I('grip')}</span>
-        <a class="who" href="https://www.instagram.com/${d.competitor}/" target="_blank">@${d.competitor}</a>
+        <a class="who" href="${profileUrl(d)}" target="_blank">@${d.competitor}</a>
+        <span class="badge">${d.platform.toUpperCase()}</span>
         <span class="badge">${d.type || '-'}</span>
         ${days !== null && days <= 7 ? '<span class="badge bnew">' + I('star') + '新帖</span>' : ''}
         ${horse ? '<span class="badge bhorse">' + I('zap') + '黑马</span>' : ''}
@@ -605,7 +633,7 @@ function card(d, idx) {
         ${tr ? '<button class="abtn mic" title="复制视频口播逐字稿">' + I('mic') + '口播</button>' : ''}
         ${d.my ? '<button class="abtn minec" title="复制我的改写口播稿(可直接拍)">' + I('mic') + '我的稿</button>' : ''}
         <button class="abtn brief" title="复制拍摄 Brief(数据+Hook+AI拆解+我的稿+口播稿+文案)">${I('clip')}Brief</button>
-        <a class="abtn" href="${d.url}" target="_blank" title="打开 Instagram 原帖">${I('ext')}</a></div>
+        <a class="abtn" href="${d.url}" target="_blank" title="打开原帖">${I('ext')}</a></div>
     </div>`;
   const capEl = el.querySelector('.cap');
   const restTxt = lines.slice(1).join('\\n');
@@ -685,10 +713,15 @@ async function refreshStatuses() {
   } catch (e) {}
 }
 
-['fTracker','fComp','fSort'].forEach(id => $(id).onchange = () => { shown = PAGE; render(); });
+['fComp','fSort'].forEach(id => $(id).onchange = () => { shown = PAGE; render(); });
 $('fSearch').oninput = () => { shown = PAGE; render(); };
 $('fVideo').onclick = () => { videoOnly = !videoOnly; $('fVideo').classList.toggle('on', videoOnly); shown = PAGE; render(); };
 $('moreBtn').onclick = () => { shown += PAGE; render(); };
+$('plat').querySelectorAll('button').forEach(b => b.onclick = () => {
+  curPlat = b.dataset.p;
+  $('plat').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  fillComps(); shown = PAGE; render();
+});
 
 // preset quick filters
 $('presets').innerHTML = '<span class="lbl">快筛</span>';
@@ -900,6 +933,12 @@ TEAM_TEMPLATE = """<!DOCTYPE html>
   .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--border-hi); }
   .theme .ic { width: 15px; height: 15px; }
+  .plat { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .plat button { min-width: 48px; padding: 5px 12px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--muted); font: 600 13px var(--font); cursor: pointer; }
+  .plat button:hover { color: var(--text); }
+  .plat button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
   @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
 </style>
 </head>
@@ -1160,7 +1199,7 @@ function renderWork() {
   if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
   shoot.forEach(d => {
     const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+    r.innerHTML = '<a class="who2" href="' + (d.platform === 'fb' ? 'https://www.facebook.com/' : 'https://www.instagram.com/') + d.competitor + '" target="_blank">@' + esc(d.competitor) + '</a>'
       + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
       + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
       + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
@@ -1178,7 +1217,7 @@ function renderWork() {
   picks.forEach(d => {
     const r = document.createElement('div'); r.className = 'row';
     r.innerHTML = '<span class="xb">×' + d.x + '</span>'
-      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<a class="who2" href="' + (d.platform === 'fb' ? 'https://www.facebook.com/' : 'https://www.instagram.com/') + d.competitor + '" target="_blank">@' + esc(d.competitor) + '</a>'
       + '<span class="hookline">' + esc(firstLine(d.caption))
       + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
       + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
@@ -1289,9 +1328,9 @@ def main():
     import statistics
     by_comp = {}
     for p in unique:
-        by_comp.setdefault(p["competitor"], []).append(p["score"] or 0)
+        by_comp.setdefault((p["platform"], p["competitor"]), []).append(p["score"] or 0)
     for p in unique:
-        scores = [s for s in by_comp[p["competitor"]] if s > 0]
+        scores = [s for s in by_comp[(p["platform"], p["competitor"])] if s > 0]
         med = statistics.median(scores) if len(scores) >= 3 else 0
         p["x"] = round((p["score"] or 0) / med, 1) if med > 0 else 0
 
